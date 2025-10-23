@@ -77,15 +77,9 @@ const FormItem = React.forwardRef<
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => {
   const id = React.useId()
-  const [mountedId, setMountedId] = React.useState(id);
-
-  React.useEffect(() => {
-    setMountedId(id);
-  }, [id]);
-
 
   return (
-    <FormItemContext.Provider value={{ id: mountedId }}>
+    <FormItemContext.Provider value={{ id }}>
       <div ref={ref} className={cn("space-y-2", className)} {...props} />
     </FormItemContext.Provider>
   )
