@@ -15,17 +15,20 @@ import {
 } from '@/components/ui/select';
 import { AnswerCard } from './AnswerCard';
 import { useToast } from '@/hooks/use-toast';
-import { runProductionAnalysis, runPolicyArgumentGeneration } from '@/app/actions';
-import type { AnalyzeProductionTrendOutput } from '@/ai/flows/analyze-production-trend';
-import type { PolicyArgumentOutput } from '@/ai/flows/policy-argument-tool';
+import { runAnswerQuestion } from '@/app/actions';
+import type { AnswerQuestionOutput } from '@/ai/flows/answer-question';
 import { Skeleton } from '../ui/skeleton';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 
 export default function Ask() {
   const { toast } = useToast();
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
-  const [analysisResult, setAnalysisResult] = useState<AnalyzeProductionTrendOutput | null>(null);
-  const [policyResult, setPolicyResult] = useState<PolicyArgumentOutput | null>(null);
+  const [result, setResult] = useState<AnswerQuestionOutput | null>(null);
+
+  const [state, setState] = useState<string | undefined>();
+  const [crop, setCrop] = useState<string | undefined>();
+  const [year, setYear] = useState<string | undefined>();
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -38,30 +41,18 @@ export default function Ask() {
       return;
     }
     setLoading(true);
-    setAnalysisResult(null);
-    setPolicyResult(null);
+    setResult(null);
 
     try {
-      // This is a simple heuristic to decide which AI flow to call.
-      // A more sophisticated implementation could use an LLM to route the query.
-      if (question.toLowerCase().includes('policy') || question.toLowerCase().includes('argument')) {
-        const { data, error } = await runPolicyArgumentGeneration({
-            geographicRegion: "Vidarbha, Maharashtra",
-            cropTypeA: "Millet",
-            cropTypeB: "Sugarcane",
-            yearsOfHistoricalData: 15,
-        });
-        if (error) throw new Error(error);
-        setPolicyResult(data);
-      } else {
-        const { data, error } = await runProductionAnalysis({
-            cropType: "Rice",
-            geographicRegion: "Punjab",
-            years: 10,
-        });
-        if (error) throw new Error(error);
-        setAnalysisResult(data);
-      }
+      const { data, error } = await runAnswerQuestion({
+        question,
+        geographicRegion: state,
+        cropType: crop,
+        years: year ? parseInt(year) : undefined,
+      });
+
+      if (error) throw new Error(error);
+      setResult(data);
     } catch (error) {
       toast({
         variant: 'destructive',
@@ -86,37 +77,54 @@ export default function Ask() {
       );
     }
 
-    if (!analysisResult && !policyResult) {
+    if (!result) {
       return null;
     }
 
-    const answer = analysisResult?.summary || (policyResult?.arguments ? policyResult.arguments.join('\n\n') : 'No answer available.');
-    const sources = analysisResult?.dataSources || [];
+    const answer = result.answer || 'No answer available.';
+    const sources = result.sources || [];
+    const productionTrend = result.productionTrend;
+    const climateCorrelation = result.climateCorrelation;
 
     return (
       <div className="mt-8 space-y-8">
         <AnswerCard title="Answer" icon={BrainCircuit} content={answer} sources={sources} />
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-            {analysisResult && (
+            {productionTrend && productionTrend.length > 0 && (
                 <AnswerCard
                 title="Production Trend"
                 icon={BarChartBig}
-                content="Placeholder for production trend chart."
+                content={
+                  <div className="h-[200px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={productionTrend}>
+                        <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false}/>
+                        <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}K`}/>
+                        <Bar dataKey="value" fill="currentColor" radius={[4, 4, 0, 0]} className="fill-primary" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                }
                 />
             )}
-            {policyResult && (
+            {climateCorrelation && climateCorrelation.length > 0 && (
                  <AnswerCard
-                 title="Arguments Visualization"
-                 icon={BarChartBig}
-                 content="Placeholder for policy arguments chart."
+                 title="Climate Correlation"
+                 icon={TrendingUp}
+                 content={
+                  <div className="h-[200px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={climateCorrelation}>
+                        <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false}/>
+                        <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}mm`}/>
+                        <Bar dataKey="value" fill="currentColor" radius={[4, 4, 0, 0]} className="fill-primary" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                 }
                  />
             )}
-            <AnswerCard
-              title="Climate Correlation"
-              icon={TrendingUp}
-              content="Placeholder for climate correlation chart."
-            />
         </div>
       </div>
     );
@@ -142,21 +150,46 @@ export default function Ask() {
                 className="absolute bottom-3 right-3 h-8 w-8 transition-transform hover:scale-110"
                 disabled={loading}
               >
-                {loading ? <Loader className="h-4 w-4" /> : <Search className="h-4 w-4" />}
+                {loading ? <Loader className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
               </Button>
             </div>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <Select disabled={loading}>
+              <Select disabled={loading} onValueChange={setState} value={state}>
                 <SelectTrigger className="rounded-full">
                   <SelectValue placeholder="State" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="punjab">Punjab</SelectItem>
-                  <SelectItem value="maharashtra">Maharashtra</SelectItem>
-                  <SelectItem value="karnataka">Karnataka</SelectItem>
+                    <SelectItem value="Andhra Pradesh">Andhra Pradesh</SelectItem>
+                    <SelectItem value="Arunachal Pradesh">Arunachal Pradesh</SelectItem>
+                    <SelectItem value="Assam">Assam</SelectItem>
+                    <SelectItem value="Bihar">Bihar</SelectItem>
+                    <SelectItem value="Chhattisgarh">Chhattisgarh</SelectItem>
+                    <SelectItem value="Goa">Goa</SelectItem>
+                    <SelectItem value="Gujarat">Gujarat</SelectItem>
+                    <SelectItem value="Haryana">Haryana</SelectItem>
+                    <SelectItem value="Himachal Pradesh">Himachal Pradesh</SelectItem>
+                    <SelectItem value="Jharkhand">Jharkhand</SelectItem>
+                    <SelectItem value="Karnataka">Karnataka</SelectItem>
+                    <SelectItem value="Kerala">Kerala</SelectItem>
+                    <SelectItem value="Madhya Pradesh">Madhya Pradesh</SelectItem>
+                    <SelectItem value="Maharashtra">Maharashtra</SelectItem>
+                    <SelectItem value-="Manipur">Manipur</SelectItem>
+                    <SelectItem value="Meghalaya">Meghalaya</SelectItem>
+                    <SelectItem value="Mizoram">Mizoram</SelectItem>
+                    <SelectItem value="Nagaland">Nagaland</SelectItem>
+                    <SelectItem value="Odisha">Odisha</SelectItem>
+                    <SelectItem value="Punjab">Punjab</SelectItem>
+                    <SelectItem value="Rajasthan">Rajasthan</SelectItem>
+                    <SelectItem value="Sikkim">Sikkim</SelectItem>
+                    <SelectItem value="Tamil Nadu">Tamil Nadu</SelectItem>
+                    <SelectItem value="Telangana">Telangana</SelectItem>
+                    <SelectItem value="Tripura">Tripura</SelectItem>  
+                    <SelectItem value="Uttar Pradesh">Uttar Pradesh</SelectItem>
+                    <SelectItem value="Uttarakhand">Uttarakhand</SelectItem>
+                    <SelectItem value="West Bengal">West Bengal</SelectItem>
                 </SelectContent>
               </Select>
-              <Select disabled={loading}>
+              <Select disabled={loading} onValueChange={setCrop} value={crop}>
                 <SelectTrigger className="rounded-full">
                   <SelectValue placeholder="Crop Type" />
                 </SelectTrigger>
@@ -164,9 +197,12 @@ export default function Ask() {
                   <SelectItem value="rice">Rice</SelectItem>
                   <SelectItem value="millet">Millet</SelectItem>
                   <SelectItem value="sugarcane">Sugarcane</SelectItem>
+                  <SelectItem value="wheat">Wheat</SelectItem>
+                  <SelectItem value="cotton">Cotton</SelectItem>
+                  <SelectItem value="maize">Maize</SelectItem>
                 </SelectContent>
               </Select>
-              <Select disabled={loading}>
+              <Select disabled={loading} onValueChange={setYear} value={year}>
                 <SelectTrigger className="rounded-full">
                   <SelectValue placeholder="Year Range" />
                 </SelectTrigger>
