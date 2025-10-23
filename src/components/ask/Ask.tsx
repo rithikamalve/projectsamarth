@@ -19,6 +19,7 @@ import { runAnswerQuestion } from '@/app/actions';
 import type { AnswerQuestionOutput } from '@/ai/flows/answer-question';
 import { Skeleton } from '../ui/skeleton';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
+import { indianStates } from '@/lib/states';
 
 export default function Ask() {
   const { toast } = useToast();
@@ -159,34 +160,9 @@ export default function Ask() {
                   <SelectValue placeholder="State" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="Andhra Pradesh">Andhra Pradesh</SelectItem>
-                    <SelectItem value="Arunachal Pradesh">Arunachal Pradesh</SelectItem>
-                    <SelectItem value="Assam">Assam</SelectItem>
-                    <SelectItem value="Bihar">Bihar</SelectItem>
-                    <SelectItem value="Chhattisgarh">Chhattisgarh</SelectItem>
-                    <SelectItem value="Goa">Goa</SelectItem>
-                    <SelectItem value="Gujarat">Gujarat</SelectItem>
-                    <SelectItem value="Haryana">Haryana</SelectItem>
-                    <SelectItem value="Himachal Pradesh">Himachal Pradesh</SelectItem>
-                    <SelectItem value="Jharkhand">Jharkhand</SelectItem>
-                    <SelectItem value="Karnataka">Karnataka</SelectItem>
-                    <SelectItem value="Kerala">Kerala</SelectItem>
-                    <SelectItem value="Madhya Pradesh">Madhya Pradesh</SelectItem>
-                    <SelectItem value="Maharashtra">Maharashtra</SelectItem>
-                    <SelectItem value-="Manipur">Manipur</SelectItem>
-                    <SelectItem value="Meghalaya">Meghalaya</SelectItem>
-                    <SelectItem value="Mizoram">Mizoram</SelectItem>
-                    <SelectItem value="Nagaland">Nagaland</SelectItem>
-                    <SelectItem value="Odisha">Odisha</SelectItem>
-                    <SelectItem value="Punjab">Punjab</SelectItem>
-                    <SelectItem value="Rajasthan">Rajasthan</SelectItem>
-                    <SelectItem value="Sikkim">Sikkim</SelectItem>
-                    <SelectItem value="Tamil Nadu">Tamil Nadu</SelectItem>
-                    <SelectItem value="Telangana">Telangana</SelectItem>
-                    <SelectItem value="Tripura">Tripura</SelectItem>  
-                    <SelectItem value="Uttar Pradesh">Uttar Pradesh</SelectItem>
-                    <SelectItem value="Uttarakhand">Uttarakhand</SelectItem>
-                    <SelectItem value="West Bengal">West Bengal</SelectItem>
+                  {indianStates.map((stateName) => (
+                    <SelectItem key={stateName} value={stateName}>{stateName}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
               <Select disabled={loading} onValueChange={setCrop} value={crop}>
