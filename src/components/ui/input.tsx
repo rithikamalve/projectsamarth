@@ -4,6 +4,10 @@ import { cn } from "@/lib/utils"
 
 const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
   ({ className, type = "text", ...props }, ref) => {
+    // The fdprocessedid is added by some browser extensions and causes a hydration mismatch.
+    // We remove it here to ensure the client-rendered HTML matches the server-rendered HTML.
+    const {'fdprocessedid': _, ...rest} = props;
+
     return (
       <input
         type={type}
@@ -12,8 +16,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
           className
         )}
         ref={ref}
-        suppressHydrationWarning
-        {...props}
+        {...rest}
       />
     )
   }
