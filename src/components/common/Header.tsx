@@ -1,35 +1,36 @@
-import Image from "next/image";
+import Link from "next/link";
 import { Leaf } from "lucide-react";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function Header() {
-  const headerImage = PlaceHolderImages.find(img => img.id === 'header-image');
-
   return (
-    <header className="relative w-full h-48 md:h-64">
-      {headerImage && (
-        <Image
-          src={headerImage.imageUrl}
-          alt={headerImage.description}
-          fill
-          className="object-cover"
-          priority
-          data-ai-hint={headerImage.imageHint}
-        />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent" />
-      <div className="relative h-full flex flex-col justify-end p-6 md:p-8">
-        <div className="flex items-center gap-3">
-          <div className="bg-primary/80 backdrop-blur-sm p-3 rounded-lg">
-            <Leaf className="h-8 w-8 text-primary-foreground" />
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight" style={{textShadow: '2px 2px 4px rgba(0,0,0,0.5)'}}>
-            KrishiMitra
-          </h1>
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container flex h-14 max-w-7xl items-center">
+        <div className="mr-4 flex items-center">
+          <Link href="/" className="flex items-center gap-2">
+            <Leaf className="h-6 w-6 text-primary" />
+            <span className="font-bold">KrishiMitra</span>
+          </Link>
         </div>
-        <p className="mt-2 text-lg md:text-xl text-white/90 max-w-2xl" style={{textShadow: '1px 1px 2px rgba(0,0,0,0.7)'}}>
-          An intelligent Q&A system for India's agricultural economy and climate data.
-        </p>
+        <nav className="flex items-center gap-4 text-sm lg:gap-6">
+          <Link
+            href="#"
+            className="text-foreground/60 transition-colors hover:text-foreground/80"
+          >
+            Home
+          </Link>
+          <Link
+            href="#"
+            className="text-foreground/60 transition-colors hover:text-foreground/80"
+          >
+            About
+          </Link>
+          <Link
+            href="#"
+            className="text-foreground/60 transition-colors hover:text-foreground/80"
+          >
+            Help
+          </Link>
+        </nav>
       </div>
     </header>
   );
