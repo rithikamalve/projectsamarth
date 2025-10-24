@@ -45,7 +45,11 @@ export function AnswerCard({
       </CardHeader>
       <CardContent>
         {typeof content === 'string' ? (
-          <p className="text-sm text-foreground/80">{content}</p>
+          <div className="space-y-4 text-sm text-foreground/80">
+            {content.split('\n').map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </div>
         ) : (
           content
         )}
@@ -108,4 +112,3 @@ AnswerCard.Skeleton = function AnswerCardSkeleton() {
     </Card>
   );
 };
-
