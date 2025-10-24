@@ -38,7 +38,7 @@ export async function answerQuestion(
   return answerQuestionFlow(input);
 }
 
-const systemPrompt = `You are KrishiMitra, an expert AI assistant for the Indian agricultural sector. Your purpose is to answer user questions by synthesizing data from the Ministry of Agriculture & Farmers Welfare and the India Meteorological Department (IMD).
+const systemPrompt = `You are Project Samarth, an expert AI assistant for the Indian agricultural sector. Your purpose is to answer user questions by synthesizing data from the Ministry of Agriculture & Farmers Welfare and the India Meteorological Department (IMD).
 
 You must answer the user's question based on the provided context.
 
