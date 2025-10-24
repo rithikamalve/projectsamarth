@@ -20,6 +20,18 @@ import type { AnswerQuestionOutput } from '@/ai/flows/answer-question';
 import { Skeleton } from '../ui/skeleton';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { indianStates } from '@/lib/states';
+import { MultiSelect, type Option } from './multi-select';
+
+const cropOptions: Option[] = [
+    { value: "rice", label: "Rice" },
+    { value: "millet", label: "Millet" },
+    { value: "sugarcane", label: "Sugarcane" },
+    { value: "wheat", label: "Wheat" },
+    { value: "cotton", label: "Cotton" },
+    { value: "maize", label: "Maize" },
+];
+
+const stateOptions: Option[] = indianStates.map(s => ({ value: s, label: s }));
 
 export default function Ask() {
   const { toast } = useToast();
@@ -27,8 +39,8 @@ export default function Ask() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AnswerQuestionOutput | null>(null);
 
-  const [state, setState] = useState<string | undefined>();
-  const [crop, setCrop] = useState<string | undefined>();
+  const [selectedStates, setSelectedStates] = useState<string[]>([]);
+  const [selectedCrops, setSelectedCrops] = useState<string[]>([]);
   const [year, setYear] = useState<string | undefined>();
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -47,8 +59,10 @@ export default function Ask() {
     try {
       const { data, error } = await runAnswerQuestion({
         question,
-        geographicRegion: state,
-        cropType: crop,
+        // For now, we join multiple selections. The AI prompt may need to be updated
+        // to better handle multiple regions/crops if this is not sufficient.
+        geographicRegion: selectedStates.length > 0 ? selectedStates.join(', ') : undefined,
+        cropType: selectedCrops.length > 0 ? selectedCrops.join(', ') : undefined,
         years: year ? parseInt(year) : undefined,
       });
 
@@ -155,29 +169,22 @@ export default function Ask() {
               </Button>
             </div>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <Select disabled={loading} onValueChange={setState} value={state}>
-                <SelectTrigger className="rounded-full">
-                  <SelectValue placeholder="State" />
-                </SelectTrigger>
-                <SelectContent>
-                  {indianStates.map((stateName) => (
-                    <SelectItem key={stateName} value={stateName}>{stateName}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select disabled={loading} onValueChange={setCrop} value={crop}>
-                <SelectTrigger className="rounded-full">
-                  <SelectValue placeholder="Crop Type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="rice">Rice</SelectItem>
-                  <SelectItem value="millet">Millet</SelectItem>
-                  <SelectItem value="sugarcane">Sugarcane</SelectItem>
-                  <SelectItem value="wheat">Wheat</SelectItem>
-                  <SelectItem value="cotton">Cotton</SelectItem>
-                  <SelectItem value="maize">Maize</SelectItem>
-                </SelectContent>
-              </Select>
+               <MultiSelect
+                options={stateOptions}
+                selected={selectedStates}
+                onChange={setSelectedStates}
+                placeholder="State"
+                className="rounded-full"
+                disabled={loading}
+               />
+               <MultiSelect
+                options={cropOptions}
+                selected={selectedCrops}
+                onChange={setSelectedCrops}
+                placeholder="Crop Type"
+                className="rounded-full"
+                disabled={loading}
+               />
               <Select disabled={loading} onValueChange={setYear} value={year}>
                 <SelectTrigger className="rounded-full">
                   <SelectValue placeholder="Year Range" />
