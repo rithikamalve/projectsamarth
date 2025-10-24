@@ -12,24 +12,7 @@ export default function Header() {
           </Link>
         </div>
         <nav className="flex items-center gap-4 text-sm lg:gap-6">
-          <Link
-            href="#"
-            className="text-foreground/60 transition-colors hover:text-foreground/80"
-          >
-            Home
-          </Link>
-          <Link
-            href="#"
-            className="text-foreground/60 transition-colors hover:text-foreground/80"
-          >
-            About
-          </Link>
-          <Link
-            href="#"
-            className="text-foreground/60 transition-colors hover:text-foreground/80"
-          >
-            Help
-          </Link>
+          
         </nav>
       </div>
     </header>
