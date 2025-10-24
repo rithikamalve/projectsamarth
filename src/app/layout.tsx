@@ -6,7 +6,7 @@ import { Inter } from 'next/font/google';
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
-  title: 'KrishiMitra',
+  title: 'Project Samarth',
   description: 'An intelligent Q&A system for India\'s agricultural economy.',
 };
 

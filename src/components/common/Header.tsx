@@ -8,7 +8,7 @@ export default function Header() {
         <div className="mr-4 flex items-center">
           <Link href="/" className="flex items-center gap-2">
             <Leaf className="h-6 w-6 text-primary" />
-            <span className="font-bold">KrishiMitra</span>
+            <span className="font-bold">Project Samarth</span>
           </Link>
         </div>
         <nav className="flex items-center gap-4 text-sm lg:gap-6">
