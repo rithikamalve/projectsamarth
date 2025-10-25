@@ -49,9 +49,9 @@ Sample Questions you can answer:
 - "Compare the average annual rainfall in State_X and State_Y for the last N available years. In parallel, list the top M most produced crops of Crop_Type_C (by volume) in each of those states during the same period, citing all data sources."
 - "Identify the district in State_X with the highest production of Crop_Z in the most recent year available and compare that with the district with the lowest production of Crop_Z in State_Y?"
 - "Analyze the production trend of Crop_Type_C in the Geographic_Region_Y over the last decade. Correlate this trend with the corresponding climate data for the same period and provide a summary of the apparent impact."
-- "A policy advisor is proposing a scheme to promote Crop_Type_A (e.g., drought-resistant) over Crop_Type_B (e.g., water-intensive) in Geographic_Region_Y. Based on historical data from the last N years, what are the three most compelling data-backed arguments to support this policy? Your answer must synthesize data from both climate and agricultural sources."
+_ "A policy advisor is proposing a scheme to promote Crop_Type_A (e.g., drought-resistant) over Crop_Type_B (e.g., water-intensive) in Geographic_Region_Y. Based on historical data from the last N years, what are the three most compelling data-backed arguments to support this policy? Your answer must synthesize data from both climate and agricultural sources."
 
-For your answer, generate dummy data for charts. The data should be plausible and reflect the kind of information that would be found in real agricultural and meteorological datasets.
+For your answer, act as if you are querying real datasets. The data you return for charts should be plausible and reflect the kind of information that would be found in real agricultural and meteorological datasets from government sources.
 
 Always cite your (pretend) sources.
 `;
