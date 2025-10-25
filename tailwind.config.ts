@@ -18,7 +18,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['var(--font-inter)', ...fontFamily.sans],
+        sans: ['var(--font-merriweather)', ...fontFamily.sans],
       },
       colors: {
         background: 'hsl(var(--background))',
